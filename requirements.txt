@@ -1,0 +1,7 @@
+langchain 
+langchain-community 
+langchain-core
+faiss-cpu 
+pypdf 
+python-dotenv
+langchain-mistralai
