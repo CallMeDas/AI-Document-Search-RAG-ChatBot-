@@ -3,9 +3,12 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_mistralai import ChatMistralAI, MistralAIEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import ChatPromptTemplate
+from fastapi import FastAPI
+from pydantic import BaseModel
 from dotenv import load_dotenv
 
 load_dotenv()
+app = FastAPI()
 
 loader = PyPDFLoader('documents/deeplearning.pdf')
 
@@ -32,7 +35,8 @@ llm = ChatMistralAI(model = 'mistral-small-latest')
 
 prompt = ChatPromptTemplate.from_messages([
     ('system', ''' Your a helpfull AI assistant.
-     you can use this context : {context}'''),
+     you can use this context : {context}
+     if there is no answer from the pdf then say: I could not find '''),
     ('human', '''{question}''')
 ])
 
@@ -45,6 +49,18 @@ chain =     {
     } | prompt | llm 
 
 
+class Query(BaseModel):
+    question : str
 
-response  = chain.invoke('what is deep learning')
-print(response)
+
+@app.get('/')
+def home():
+    return {"message": "Rag"}
+
+@app.post('/ask')
+def ask(query : Query):
+    response = chain.invoke(query.question)
+    return{"answer": response.content}
+
+
+

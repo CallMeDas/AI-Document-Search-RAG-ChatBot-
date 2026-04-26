@@ -5,3 +5,8 @@ faiss-cpu
 pypdf 
 python-dotenv
 langchain-mistralai
+fastapi 
+uvicorn
+python-multipart
+streamlit 
+requests
